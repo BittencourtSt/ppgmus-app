@@ -31,12 +31,23 @@ def renderizar() -> None:
 
     filtro = st.radio("Mostrar", ["A revisar (sugeridos e pendentes)", "Todos"], horizontal=True)
     so_a_revisar = filtro.startswith("A revisar")
-    fila = df[df["status"] != STATUS_CONFIRMADO] if so_a_revisar else df
+
+    # Faixa de trabalhos: cada pessoa revisa a sua faixa de IDs. Assim a fila de quem está
+    # revisando não muda quando outra pessoa confirma trabalhos em outra faixa.
+    id_min, id_max = int(df["id"].min()), int(df["id"].max())
+    f1, f2, _ = st.columns([1, 1, 2])
+    de = f1.number_input("Do trabalho (ID)", min_value=id_min, max_value=id_max, value=id_min, step=1)
+    ate = f2.number_input("Até o trabalho (ID)", min_value=id_min, max_value=id_max, value=id_max, step=1)
+    faixa = df[(df["id"] >= de) & (df["id"] <= ate)]
+    confirmados_faixa = int((faixa["status"] == STATUS_CONFIRMADO).sum())
+    st.caption(f"Faixa {int(de)} a {int(ate)}: {confirmados_faixa} de {len(faixa)} trabalhos confirmados.")
+
+    fila = faixa[faixa["status"] != STATUS_CONFIRMADO] if so_a_revisar else faixa
     if fila.empty:
-        st.success("Tudo revisado!")
+        st.success("Tudo revisado nesta faixa!")
         return
 
-    chave_pos = f"pos_{filtro}"
+    chave_pos = f"pos_{filtro}_{int(de)}_{int(ate)}"
     pos = min(st.session_state.get(chave_pos, 0), len(fila) - 1)
     trabalho = fila.iloc[pos]
     tid = int(trabalho["id"])
@@ -46,7 +57,7 @@ def renderizar() -> None:
     orientador = escape(trabalho["orientador"] or "não informada")
     palavras = [p.strip() for p in (trabalho["palavras_chave"] or "").split(";") if p.strip()]
     st.markdown(
-        f'<div class="ppg-cartao"><span class="ppg-meta">Trabalho {pos + 1} de {len(fila)} · '
+        f'<div class="ppg-cartao"><span class="ppg-meta">Trabalho {pos + 1} de {len(fila)} · ID {tid} · '
         f'{selo_status(trabalho["status"])}</span>'
         f'<h3>{escape(trabalho["titulo"])}</h3>'
         f'<div class="ppg-meta">{autor} · orientação: {orientador}{ano}</div>'
