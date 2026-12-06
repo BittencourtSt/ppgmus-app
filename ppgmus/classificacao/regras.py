@@ -1,7 +1,7 @@
 """Esquema de classificação e regras de sugestão automática (classificação MISTA).
 
 O código sugere o tipo de pesquisa e o assunto de cada trabalho; a pessoa
-revisa e confirma na página "Revisar classificação".
+revisa e confirma na página "Revisar classificação".pip
 """
 import re
 

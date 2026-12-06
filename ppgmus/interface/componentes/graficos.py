@@ -62,8 +62,11 @@ def grafico_cruzamento(df: pd.DataFrame):
     if not pares:
         return None
     d = pd.DataFrame([{"assunto": a, "tipo": t, "n": n} for (a, t), n in pares.items()])
-    eixos = dict(x=alt.X("tipo:N", title="Tipo de pesquisa", axis=alt.Axis(labelAngle=-30)),
-                 y=alt.Y("assunto:N", title="Assunto"))
+    eixos = dict(
+        x=alt.X("tipo:N", title="Tipo de pesquisa",
+                axis=alt.Axis(labelAngle=-30, labelOverlap=False)),
+        y=alt.Y("assunto:N", title="Assunto",
+                axis=alt.Axis(labelOverlap=False)))
     calor = alt.Chart(d).mark_rect(cornerRadius=3).encode(
         color=alt.Color("n:Q", title="Trabalhos", scale=alt.Scale(range=[PETROLEO_CLARO, PETROLEO])),
         tooltip=["assunto", "tipo", "n"], **eixos)
